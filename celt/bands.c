@@ -1136,6 +1136,20 @@ static unsigned quant_partition(struct band_ctx *ctx, celt_norm *X,
          int j;
          if (ctx->resynth)
          {
+            celt_norm noiz = 1, fold = 1;
+            if (!encode)
+            {
+               char *askujngasijh = getenv("OPUS_FUN_TEST");
+               if (askujngasijh)
+               {
+                  if (!strncmp("NONOISENOFOLD", askujngasijh, 13) || !strncmp("NOFOLDNONOISE", askujngasijh, 13))
+                     noiz = fold = 0;
+                  else if (!strncmp("NONOISE", askujngasijh, 7))
+                     noiz = 0;
+                  else if (!strncmp("NOFOLD", askujngasijh, 6))
+                     fold = 0;
+               }
+            }
             unsigned cm_mask;
             /* B can be as large as 16, so this shift might overflow an int on a
                16-bit platform; use a long to get defined behavior.*/
@@ -1151,7 +1165,7 @@ static unsigned quant_partition(struct band_ctx *ctx, celt_norm *X,
                   for (j=0;j<N;j++)
                   {
                      ctx->seed = celt_lcg_rand(ctx->seed);
-                     X[j] = SHL32((celt_norm)((opus_int32)ctx->seed>>20), NORM_SHIFT-14);
+                     X[j] = noiz * SHL32((celt_norm)((opus_int32)ctx->seed>>20), NORM_SHIFT-14);
                   }
                   cm = cm_mask;
                } else {
@@ -1163,7 +1177,7 @@ static unsigned quant_partition(struct band_ctx *ctx, celt_norm *X,
                      /* About 48 dB below the "normal" folding level */
                      tmp = QCONST16(1.0f/256, NORM_SHIFT-4);
                      tmp = (ctx->seed)&0x8000 ? tmp : -tmp;
-                     X[j] = lowband[j]+tmp;
+                     X[j] = fold * (lowband[j]+tmp);
                   }
                   cm = fill;
                }
