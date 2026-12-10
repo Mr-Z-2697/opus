@@ -88,6 +88,9 @@ struct ec_ctx{
    int            rem;
    /*Nonzero if an error occurred.*/
    int            error;
+   /* fill? */
+   celt_norm      noiz;
+   celt_norm      fold;
 };
 
 static OPUS_INLINE opus_uint32 ec_range_bytes(ec_ctx *_this){

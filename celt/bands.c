@@ -1680,20 +1680,10 @@ void quant_all_bands(int encode, const CELTMode *m, int start, int end,
 #endif
    ALLOC(bytes_save, theta_rdo ? 1275 : ALLOC_NONE, unsigned char);
 
-   ctx.noiz = ctx.fold = 1;
-   if (!encode)
-   {
-      char *askujngasijh = getenv("OPUS_FUN_TEST");
-      if (askujngasijh)
-      {
-         if (!strncmp("NONOISENOFOLD", askujngasijh, 13) || !strncmp("NOFOLDNONOISE", askujngasijh, 13))
-            ctx.noiz = ctx.fold = 0;
-         else if (!strncmp("NONOISE", askujngasijh, 7))
-            ctx.noiz = 0;
-         else if (!strncmp("NOFOLD", askujngasijh, 6))
-            ctx.fold = 0;
-      }
-   }
+   celt_assert((ec->noiz == 1 || ec->noiz == 0));
+   celt_assert((ec->fold == 1 || ec->fold == 0));
+   ctx.noiz = ec->noiz;
+   ctx.fold = ec->fold;
 
    /* Avoid injecting noise in the first band on transients. */
    ctx.avoid_split_noise = B > 1;

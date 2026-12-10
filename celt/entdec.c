@@ -132,6 +132,19 @@ void ec_dec_init(ec_dec *_this,unsigned char *_buf,opus_uint32 _storage){
   _this->rem=ec_read_byte(_this);
   _this->val=_this->rng-1-(_this->rem>>(EC_SYM_BITS-EC_CODE_EXTRA));
   _this->error=0;
+
+  _this->noiz = _this->fold = 1;
+  char *askujngasijh = getenv("OPUS_FUN_TEST");
+  if (askujngasijh)
+  {
+      if (!strncmp("NONOISENOFOLD", askujngasijh, 13) || !strncmp("NOFOLDNONOISE", askujngasijh, 13))
+        _this->noiz = _this->fold = 0;
+      else if (!strncmp("NONOISE", askujngasijh, 7))
+        _this->noiz = 0;
+      else if (!strncmp("NOFOLD", askujngasijh, 6))
+        _this->fold = 0;
+  }
+
   /*Normalize the interval.*/
   ec_dec_normalize(_this);
 }
